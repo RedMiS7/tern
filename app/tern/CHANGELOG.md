@@ -15,6 +15,8 @@ versions (`src/changelog.rs`).
 
 ### Added
 
+- Settings › Appearance › Background shows thumbnails beside filenames and a larger preview before you apply an image.
+
 #### Plugins
 
 - Text in native UI can be struck through in its own color with the `strike` style

@@ -61,6 +61,47 @@ impl Slide {
 	}
 }
 
+impl Painted for Slide {
+	fn paint(&mut self, cx: &mut PaintCx<'_>) {
+		self.draw(cx, 1.0);
+	}
+}
+
+/// The draft path owns its read independently of Apply and the running
+/// slideshow.
+pub(super) fn preview(ui: &mut Document, node: NodeId, text: &str) {
+	use super::git::pathpick;
+
+	let path =
+		(!text.trim().is_empty()).then(|| pathpick::expand(text, Some(&crate::session::home_dir())));
+	thumbnail(ui, node, path);
+}
+
+pub(super) fn thumbnail(ui: &mut Document, node: NodeId, path: Option<PathBuf>) {
+	use super::git::pathpick;
+
+	pathpick::cancel_local(ui, node);
+	let old = ui.painted::<Slide>(node).map(|slide| slide.key);
+	if let Some(key) = old {
+		ui.clear_painted(node);
+		ui.release_image_for(node, key);
+	}
+	ui.remove_class(node, "has-preview");
+	let Some(path) = path else { return };
+	let _ = pathpick::read_local(
+		ui,
+		node,
+		move || stencil_av::thumbnail::file(&path),
+		|app, node, bitmap| {
+			if let Some(bitmap) = bitmap {
+				let (slide, _) = playback::start(&mut app.ui, node, Media::Still(bitmap));
+				app.ui.set_painted(node, slide);
+				app.ui.add_class(node, "has-preview");
+			}
+		},
+	);
+}
+
 impl Painted for Frame {
 	fn paint(&mut self, cx: &mut PaintCx<'_>) {
 		let opacity = f32::from(self.opacity) / 100.0;
@@ -327,6 +368,25 @@ mod tests {
 			rx.recv_deadline(deadline).expect("picture loaded");
 			app.poll();
 		}
+	}
+
+	#[test]
+	fn previewing_a_picture_does_not_apply_it_and_clearing_retires_it() {
+		let mut app = Tern::new(Session::new(Settings::default(), std::env::temp_dir(), true));
+		let (tx, rx) = flume::bounded(1);
+		app.ui.set_work_wake(stencil_thread::Wake::Channel(tx));
+		let node = app.ui.create(stencil_ui::Tag::Div);
+		let body = app.ui.body();
+		app.ui.append(body, node);
+		preview(&mut app.ui, node, PHOTO);
+		let deadline = std::time::Instant::now() + Duration::from_secs(5);
+		while app.ui.painted::<Slide>(node).is_none() {
+			rx.recv_deadline(deadline).expect("thumbnail loaded");
+			app.poll();
+		}
+		assert!(app.session.settings.background.source.is_none());
+		preview(&mut app.ui, node, "");
+		assert!(app.ui.painted::<Slide>(node).is_none());
 	}
 
 	#[test]

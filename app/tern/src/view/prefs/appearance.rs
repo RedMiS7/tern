@@ -507,6 +507,9 @@ fn background_picker(app: &mut Tern, prefs: kit::Prefs, ctl: NodeId, path: Strin
 
 	let apply = app.ui.create(Tag::Button);
 	let clear = app.ui.create(Tag::Button);
+	let preview = app.ui.create(Tag::Div);
+	app.ui.add_class(ctl, "tn-bg-picker");
+	app.ui.add_class(preview, "tn-bg-preview");
 	let empty = path.is_empty();
 	let opts = pathpick::Opts {
 		value:       &path,
@@ -516,6 +519,7 @@ fn background_picker(app: &mut Tern, prefs: kit::Prefs, ctl: NodeId, path: Strin
 		source:      crate::browse::Source::Local,
 		on_change:   std::rc::Rc::new(move |app, text| {
 			pathpick::cancel_local(&mut app.ui, prefs.root());
+			crate::view::background::preview(&mut app.ui, preview, text);
 			let changed = super::with_model(&app.ui, prefs, |m| {
 				m.settings
 					.background
@@ -530,9 +534,12 @@ fn background_picker(app: &mut Tern, prefs: kit::Prefs, ctl: NodeId, path: Strin
 	};
 	let input = super::mount_path(app, ctl, &opts);
 	let doc = &mut app.ui;
+	pathpick::thumbnails(doc, input);
 	doc.set_attr(input, "aria-label", tr!("prefs.background.source"));
 	doc.append(ctl, apply);
 	doc.append(ctl, clear);
+	doc.append(ctl, preview);
+	crate::view::background::preview(doc, preview, &path);
 	ui!(patch doc, apply =>
 		<button class="btn sm" hidden={true} on:click={move |doc: &mut Document, _| {
 			apply_background(doc, prefs, input);

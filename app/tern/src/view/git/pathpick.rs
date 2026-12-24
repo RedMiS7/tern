@@ -613,6 +613,61 @@ fn render(
 		}
 	}
 	picker.completion = Some(completion);
+	#[cfg(desktop)]
+	if doc.state::<Thumbnails>(input).is_some() {
+		let dir = expand(&picker.asked.0, Some(&crate::session::home_dir()));
+		let mut slots = Vec::new();
+		for (i, row) in completion.list().shown_nodes(doc) {
+			let entry = &picker.entries[i];
+			let path = dir.join(&entry.name);
+			let media = !entry.dir
+				&& stencil_filetype::FileType::from_path(&path)
+					.is_some_and(stencil_av::thumbnail::supports);
+			doc.toggle_class(row, "pp-media", media);
+			if media && let Some(lead) = completion.lead_slot(doc, i) {
+				slots.push((lead, path));
+			}
+		}
+		doc.set_state(input, Thumbnails(slots));
+		let exact =
+			matches!(picker.entries.as_slice(), [entry] if !entry.dir && entry.name == prefix);
+		doc.toggle_class(picker.root, "has", !exact);
+		refresh_thumbnails(doc, input);
+	}
+}
+
+#[cfg(desktop)]
+struct Thumbnails(Vec<(NodeId, PathBuf)>);
+
+/// Opt a local file picker into image thumbnails. Only decode rows in view.
+#[cfg(desktop)]
+pub(in crate::view) fn thumbnails(doc: &mut Document, input: NodeId) {
+	const SHEET: stencil_ui::Sheet = stencil_ui::sheet!("../../../styles/path-thumbnails.css");
+	let _ = doc.add_component_sheet("listbox", &SHEET);
+	let root = doc.state::<Listing>(input).expect("mounted picker").root;
+	doc.set_state(input, Thumbnails(Vec::new()));
+	doc.on(input, EventKind::Focus, move |doc, _| refresh_thumbnails(doc, input));
+	doc.on_capture(root, EventKind::Scroll, move |doc, _| refresh_thumbnails(doc, input));
+}
+
+#[cfg(desktop)]
+fn refresh_thumbnails(doc: &mut Document, input: NodeId) {
+	doc.after_layout(input, move |doc| {
+		doc.with_node_state(input, |doc, slots: &mut Thumbnails| {
+			for (lead, path) in &slots.0 {
+				if !doc.contains(*lead) {
+					continue;
+				}
+				let visible = doc
+					.visible_part(*lead)
+					.is_some_and(|[top, bottom]| bottom > top);
+				let file = visible.then(|| path.clone());
+				doc.hold_keyed(*lead, file.clone(), |doc| {
+					crate::view::background::thumbnail(doc, *lead, file);
+				});
+			}
+		});
+	});
 }
 
 /// Re-lists the completions of the picker at `input` (after the host set
