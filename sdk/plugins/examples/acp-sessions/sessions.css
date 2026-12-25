@@ -1,0 +1,27 @@
+[data-surface='plugin.acp-sessions.sessions'] .sessions {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+[data-surface='plugin.acp-sessions.sessions'] .opt {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	padding: 4px 6px;
+	border-radius: 6px;
+}
+
+[data-surface='plugin.acp-sessions.sessions'] .opt:hover {
+	background: var(--fill-2);
+}
+
+[data-surface='plugin.acp-sessions.sessions'] .ttl {
+	font-weight: 500;
+}
+
+[data-surface='plugin.acp-sessions.sessions'] .meta {
+	color: var(--t3);
+	font-size: 11.5px;
+	min-width: 0;
+}

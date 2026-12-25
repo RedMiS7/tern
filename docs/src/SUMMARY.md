@@ -85,6 +85,7 @@
 - [Example Plugins](examples/index.md)
   - [Terraform Plans](examples/terraform.md)
   - [Review Queue](examples/review-queue.md)
+  - [ACP Sessions](examples/acp-sessions.md)
   - [JSON Explorer](examples/jsonx.md)
   - [Long-Running Commands](examples/longrun.md)
   - [Directory Variables](examples/dirvars.md)

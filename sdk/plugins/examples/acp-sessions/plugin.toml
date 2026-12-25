@@ -1,0 +1,13 @@
+schema = 1
+id = "acp-sessions"
+name = "ACP Sessions"
+version = "0.1.0"
+description = "List Codex ACP sessions and archive selected ones in a batch."
+icon = "stack"
+host = "host.luau"
+window = "window.luau"
+styles = ["sessions.css"]
+
+[[blocks]]
+id = "sessions"
+title = "Codex Sessions"

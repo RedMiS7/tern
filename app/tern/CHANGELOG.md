@@ -13,6 +13,10 @@ versions (`src/changelog.rs`).
 
 ## Unreleased
 
+### Added
+
+- **ACP Sessions** lets you select and archive multiple Codex sessions from one pane with the new example plugin.
+
 ## 1.0.4
 
 ### Added
