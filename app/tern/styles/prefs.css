@@ -1121,7 +1121,7 @@
 	.tn-bg-picker {
 		flex-wrap: wrap;
 	}
-	.tn-bg-preview:not(.has-preview) {
+	.tn-bg-preview:not(.has-thumb) {
 		display: none;
 	}
 	.tn-bg-preview {

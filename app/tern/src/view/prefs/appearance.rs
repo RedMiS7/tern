@@ -499,6 +499,13 @@ fn background(doc: &mut Document, prefs: kit::Prefs, model: &mut TernPrefsModel)
 	}
 }
 
+#[cfg(desktop)]
+fn background_preview(doc: &mut Document, node: NodeId, text: &str) {
+	let path = (!text.trim().is_empty())
+		.then(|| crate::view::git::pathpick::expand(text, Some(&crate::session::home_dir())));
+	crate::view::explorer::local_thumbnail(doc, node, path.as_deref(), None);
+}
+
 /// Opening a directory in the completion list is navigation, not a request
 /// to start a slideshow. Commit the finished path on Apply or Enter.
 #[cfg(desktop)]
@@ -519,7 +526,7 @@ fn background_picker(app: &mut Tern, prefs: kit::Prefs, ctl: NodeId, path: Strin
 		source:      crate::browse::Source::Local,
 		on_change:   std::rc::Rc::new(move |app, text| {
 			pathpick::cancel_local(&mut app.ui, prefs.root());
-			crate::view::background::preview(&mut app.ui, preview, text);
+			background_preview(&mut app.ui, preview, text);
 			let changed = super::with_model(&app.ui, prefs, |m| {
 				m.settings
 					.background
@@ -539,7 +546,7 @@ fn background_picker(app: &mut Tern, prefs: kit::Prefs, ctl: NodeId, path: Strin
 	doc.append(ctl, apply);
 	doc.append(ctl, clear);
 	doc.append(ctl, preview);
-	crate::view::background::preview(doc, preview, &path);
+	background_preview(doc, preview, &path);
 	ui!(patch doc, apply =>
 		<button class="btn sm" hidden={true} on:click={move |doc: &mut Document, _| {
 			apply_background(doc, prefs, input);

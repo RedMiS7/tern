@@ -5,7 +5,7 @@
 		width: 56px;
 		height: 40px;
 		object-fit: contain;
-		&.has-preview .ico {
+		&.has-thumb .ico {
 			display: none;
 		}
 	}
